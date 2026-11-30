@@ -34,7 +34,7 @@ func createTableItems(db *sql.DB) error {
 func createTablePrices(db *sql.DB) error {
 	query := `
 		CREATE TABLE IF NOT EXISTS prices (
-			id PRIMARY KEY UNIQUE,
+			id INTEGER PRIMARY KEY UNIQUE,
 			item_id TEXT,
 			item_price INTEGER,
 			time_placed TEXT
@@ -65,7 +65,7 @@ func insertItemDB(id, name string, db *sql.DB) error {
 	return nil
 }
 
-func insertpriceDB(item_price int, item_id, time_placed string, db *sql.DB) error {
+func insertPriceDB(item_price int, item_id, time_placed string, db *sql.DB) error {
 	query := `
 		INSERT into 
 			prices (item_id, item_price, time_placed)
@@ -74,6 +74,7 @@ func insertpriceDB(item_price int, item_id, time_placed string, db *sql.DB) erro
 	`
 	_, err := db.Exec(query, item_id, item_price, time_placed)
 	if err != nil {
+		fmt.Println(err)
 		return err
 	}
 

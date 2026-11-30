@@ -177,14 +177,14 @@ func collectFleaPrices(db *sql.DB) error {
 					recordedTime := int64(price.Timestamp)
 					t := time.UnixMilli(recordedTime).Format("2006-01-02 15:04:05.000")
 					addPrice(price.PriceMin, itemName, t)
-					insertpriceDB(price.Price, itemId, t, db)
+					insertPriceDB(price.Price, itemId, t, db)
 				}
 			} else {
 				for _, price := range price.Data[len(price.Data)-5:] {
 					recordedTime := int64(price.Timestamp)
 					t := time.UnixMilli(recordedTime).Format("2006-01-02 15:04:05.000")
 					addPrice(price.PriceMin, itemName, t)
-					insertpriceDB(price.Price, itemId, t, db)
+					insertPriceDB(price.Price, itemId, t, db)
 				}
 			}
 

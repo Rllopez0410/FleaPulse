@@ -99,6 +99,7 @@ func collectItemData(db *sql.DB) error {
 
 		err := insertItemDB(item.ID, item.Name, db)
     	if err != nil {
+			fmt.Println(err)
         	return err
     	}
 
@@ -127,7 +128,7 @@ func progressBar(current, total int) {
 	fmt.Printf("] %d/%d (%.0f%%) ", current, total, percent*100)
 }
 
-func collectFleaPrices() error {
+func collectFleaPrices(db *sql.DB) error {
 	timer := time.NewTicker(rate * time.Millisecond)
 	defer timer.Stop()
 
@@ -174,14 +175,16 @@ func collectFleaPrices() error {
 			if len(price.Data) < 5 {
 				for _, price := range price.Data {
 					recordedTime := int64(price.Timestamp)
-					t := time.UnixMilli(recordedTime).String()
+					t := time.UnixMilli(recordedTime).Format("2006-01-02 15:04:05.000")
 					addPrice(price.PriceMin, itemName, t)
+					insertpriceDB(price.Price, itemId, t, db)
 				}
 			} else {
 				for _, price := range price.Data[len(price.Data)-5:] {
 					recordedTime := int64(price.Timestamp)
-					t := time.UnixMilli(recordedTime).String()
+					t := time.UnixMilli(recordedTime).Format("2006-01-02 15:04:05.000")
 					addPrice(price.PriceMin, itemName, t)
+					insertpriceDB(price.Price, itemId, t, db)
 				}
 			}
 

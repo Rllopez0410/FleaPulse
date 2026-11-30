@@ -130,7 +130,7 @@ func priceSnapShot() error {
 		collectTraderData()
 	}
 
-	collectFleaPrices()
+	collectFleaPrices(db)
 	calculateProfit()
 
 	return nil
@@ -191,9 +191,9 @@ func commandFlea() error {
 		return err
 	}
 
-	for _, price := range price.Data[len(price.Data)-5:] {
+	for _, price := range price.Data[len(price.Data)-3:] {
 		recordedTime := int64(price.Timestamp)
-		t := time.UnixMilli(recordedTime).String()
+		t := time.UnixMilli(recordedTime).Format("2006-01-02 15:04:05.000")
 		fmt.Printf("Listed Price Value: [%d]	|	Current Lowest Price: [%d]	|	Timestamp: %s\n", price.Price, price.PriceMin, t)
 		<-timer.C
 	}
@@ -290,7 +290,11 @@ func main() {
 		log.Fatal(err)
 	}
 
-	if err := createTable(db); err != nil {
+	if err := createTableItems(db); err != nil {
+		log.Fatal(err)
+	}
+
+	if err := createTablePrices(db); err != nil {
 		log.Fatal(err)
 	}
 

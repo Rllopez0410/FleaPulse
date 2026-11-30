@@ -2,6 +2,8 @@ package main
 
 import (
 	"database/sql"
+	"fmt"
+
 	_ "modernc.org/sqlite"
 )
 
@@ -14,7 +16,7 @@ func initDB() (*sql.DB, error) {
 	return db, nil
 }
 
-func createTable(db *sql.DB) error {
+func createTableItems(db *sql.DB) error {
 	query := `
 		CREATE TABLE IF NOT EXISTS items (
 			id TEXT PRIMARY KEY UNIQUE,
@@ -23,6 +25,24 @@ func createTable(db *sql.DB) error {
 	`
 	_, err := db.Exec(query)
 	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func createTablePrices(db *sql.DB) error {
+	query := `
+		CREATE TABLE IF NOT EXISTS prices (
+			id PRIMARY KEY UNIQUE,
+			item_id TEXT,
+			item_price INTEGER,
+			time_placed TEXT
+		);
+	`
+	_, err := db.Exec(query)
+	if err != nil {
+		fmt.Println(err)
 		return err
 	}
 
@@ -38,6 +58,21 @@ func insertItemDB(id, name string, db *sql.DB) error {
 		ON CONFLICT(id) DO UPDATE SET name = excluded.name;
 	`
 	_, err := db.Exec(query, id, name)
+	if err != nil {
+		return err
+	}
+
+	return nil
+}
+
+func insertpriceDB(item_price int, item_id, time_placed string, db *sql.DB) error {
+	query := `
+		INSERT into 
+			prices (item_id, item_price, time_placed)
+		VALUES
+			(?, ?, ?);
+	`
+	_, err := db.Exec(query, item_id, item_price, time_placed)
 	if err != nil {
 		return err
 	}

@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"cmp"
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -16,8 +17,12 @@ import (
 )
 
 //add a filter command to filter out item types
+func testCommand(db *sql.DB) error {
+	retrieveAvgDB(db)
+	return nil
+}
 
-func commandMode() error {
+func commandMode(_db *sql.DB) error {
 	timer := time.NewTicker(50 * time.Millisecond)
 	defer timer.Stop()
 
@@ -59,7 +64,7 @@ func cleanInput(text string) []string {
 	return wordArr
 }
 
-func commandRate() error {
+func commandRate(_db *sql.DB) error {
 	timer := time.NewTicker(200 * time.Millisecond)
 	defer timer.Stop()
 
@@ -98,17 +103,17 @@ func commandRate() error {
 	}
 }
 
-func commandKill() error {
+func commandKill(_db *sql.DB) error {
 	fmt.Println("Closing the FleaScanner... Goodluck!")
 	os.Exit(0)
 	return nil
 }
 
-func commandMan() error {
+func commandMan(_db *sql.DB) error {
 	return nil
 }
 
-func commandConfig() error {
+func commandConfig(_db *sql.DB) error {
 	fmt.Println("Configurations:")
 	fmt.Printf("	Mode: %s\n", mode)
 	fmt.Printf("	Rate: %v\n", rate)
@@ -116,7 +121,7 @@ func commandConfig() error {
 	return nil
 }
 
-func priceSnapShot() error {
+func priceSnapShot(db *sql.DB) error {
 	db, err := initDB()
 	if err != nil {
 		return err
@@ -131,12 +136,12 @@ func priceSnapShot() error {
 	}
 
 	collectFleaPrices(db)
-	calculateProfit()
+	calculateProfit(db)
 
 	return nil
 }
 
-func commandProfits() error {
+func commandProfits(_db *sql.DB) error {
 	timer := time.NewTicker(50 * time.Millisecond)
 	defer timer.Stop()
 
@@ -158,7 +163,7 @@ func commandProfits() error {
 	return nil
 }
 
-func commandFlea() error {
+func commandFlea(_db *sql.DB) error {
 	timer := time.NewTicker(15 * time.Millisecond)
 	defer timer.Stop()
 
@@ -201,7 +206,7 @@ func commandFlea() error {
 	return nil
 }
 
-func commandItems() error {
+func commandItems(_db *sql.DB) error {
 	timer := time.NewTicker(2 * time.Millisecond)
 	defer timer.Stop()
 	res, err := http.Get("https://json.tarkov.dev/" + mode + "/items")
@@ -248,7 +253,7 @@ func commandItems() error {
 	return nil
 }
 
-func startRepl() {
+func startRepl(db *sql.DB) {
 	scanner := bufio.NewScanner(os.Stdin)
 
 	for {
@@ -266,7 +271,7 @@ func startRepl() {
 		for key := range commandRegistry {
 			if textSlice[0] == key {
 				fmt.Println(commandRegistry[key].description)
-				commandRegistry[key].callback()
+				commandRegistry[key].callback(db)
 				matchKey = true
 				break
 			}
@@ -302,5 +307,5 @@ func main() {
 	/*create a function that will track if the 2hr timer fires to let to user they
 	make another request that will also prevent them from making unnecessary requests*/
 	welcomeMsg()
-	startRepl()
+	startRepl(db)
 }

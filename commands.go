@@ -1,6 +1,7 @@
 package main
 
 import (
+	"database/sql"
 	"fmt"
 	"time"
 )
@@ -8,11 +9,17 @@ import (
 type cliCommand struct {
 	name		string
 	description	string
-	callback	func() error
+	callback	func(*sql.DB) error
 }
 
 var commandRegistry = map[string]cliCommand {
 	//create a command that will change the sample count for min prices
+	"test": {
+		name:        	"test",
+		description: 	"testing...",
+		callback:    	testCommand,
+	},
+
 	"kill": {
 		name:        	"kill",
 		description: 	"Exit the scanner.",

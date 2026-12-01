@@ -35,9 +35,10 @@ func createTablePrices(db *sql.DB) error {
 	query := `
 		CREATE TABLE IF NOT EXISTS prices (
 			id INTEGER PRIMARY KEY UNIQUE,
-			item_id TEXT,
+			item_id TEXT NOT NULL,
 			item_price INTEGER,
-			time_placed TEXT
+			time_placed TEXT NOT NULL,
+			UNIQUE(item_id, time_placed)
 		);
 	`
 	_, err := db.Exec(query)
@@ -70,8 +71,10 @@ func insertPriceDB(item_price int, item_id, time_placed string, db *sql.DB) erro
 		INSERT into 
 			prices (item_id, item_price, time_placed)
 		VALUES
-			(?, ?, ?);
+			(?, ?, ?)
+		ON CONFLICT(item_id, time_placed) DO NOTHING;
 	`
+
 	_, err := db.Exec(query, item_id, item_price, time_placed)
 	if err != nil {
 		fmt.Println(err)
@@ -81,3 +84,46 @@ func insertPriceDB(item_price int, item_id, time_placed string, db *sql.DB) erro
 	return nil
 }
 
+func retrieveAvgDB(db *sql.DB) (map[string]int, error) {
+	query := `
+	SELECT
+		item_id,
+		CAST(ROUND(AVG(item_price)) AS INTEGER) AS avg_price
+	FROM
+		prices
+	GROUP BY
+		item_id
+	`
+
+	rows, err := db.Query(query)
+	if err != nil {
+		fmt.Println(err)
+		return nil, err
+	}
+
+	defer rows.Close()
+
+	var avgPriceMap = make(map[string]int)
+
+	for rows.Next() {
+		var itemId string
+		var avgPrice int
+
+		if err := rows.Scan(&itemId, &avgPrice); err != nil {
+			fmt.Println(err)
+			return nil, err
+		}
+
+		avgPriceMap[itemId] = avgPrice
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+
+	for key, val := range avgPriceMap {
+		fmt.Printf("id: %s avg: %d\n", key, val)
+	}
+
+	return avgPriceMap, nil
+}

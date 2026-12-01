@@ -233,59 +233,21 @@ func collectTraderData() error {
 	return nil
 }
 
-func calculateProfit() {
+func calculateProfit(db *sql.DB) error {
 	timer := time.NewTicker(3*time.Second)
 	defer timer.Stop()
 
-	for _, value := range priceMap {
+	avgMap, err := retrieveAvgDB(db)
+	if err != nil {
+		return err
+	}
+
+	for key, value := range avgMap {
 		
-		for i := 0; i < len(value); i++ {
-			var avgProfit int
-			var avgMinPrice int
-			var sellPrice int
-			var sumOfPrices int 
-			var curItemName string
-
-			priceCount := 0
-			curItemName = value[i].name
-
-			for _, priceStruct := range value[i].captured {
-				sumOfPrices += priceStruct.minPrice
-				priceCount++
-			}
-			//modify function to output trader with the highest sellPrice
-			for _, v := range item_cache.cachedItems {
-				if v.Name == curItemName {
-					for i := 0; i < len(v.SellToTrader); i++ {
-						for _, j := range trader_cache.cachedTraders {
-							if v.SellToTrader[i].Trader == j.ID && j.Name == "therapist" {
-    							sellPrice = v.SellToTrader[i].PriceRub
-							}
-						}
-					}
-				}
-			}
-
-			if priceCount == 0 || sellPrice == 0 {
-    			continue
-			}
-			
-			avgMinPrice = sumOfPrices / priceCount
-			avgProfit = sellPrice - avgMinPrice
-
-			if avgProfit > 1000 {
-				var newGoodItem goodItem
-				newGoodItem.name = curItemName
-				newGoodItem.profit = avgProfit
-				newGoodItem.sellPrice = sellPrice
-				newGoodItem.trader = "Therapist"
-				profitibleItems = append(profitibleItems, newGoodItem)
-			} else {
-				continue
-			}
-		}
+		
 	} 
 
 	<-timer.C
 	fmt.Println("Calculations completed!")
+	return nil
 }

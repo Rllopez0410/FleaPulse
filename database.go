@@ -121,9 +121,5 @@ func retrieveAvgDB(db *sql.DB) (map[string]int, error) {
 		return nil, err
 	}
 
-	for key, val := range avgPriceMap {
-		fmt.Printf("id: %s avg: %d\n", key, val)
-	}
-
 	return avgPriceMap, nil
 }

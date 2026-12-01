@@ -177,14 +177,14 @@ func collectFleaPrices(db *sql.DB) error {
 					recordedTime := int64(price.Timestamp)
 					t := time.UnixMilli(recordedTime).Format("2006-01-02 15:04:05.000")
 					addPrice(price.PriceMin, itemName, t)
-					insertPriceDB(price.Price, itemId, t, db)
+					insertPriceDB(price.PriceMin, itemId, t, db)
 				}
 			} else {
 				for _, price := range price.Data[len(price.Data)-5:] {
 					recordedTime := int64(price.Timestamp)
 					t := time.UnixMilli(recordedTime).Format("2006-01-02 15:04:05.000")
 					addPrice(price.PriceMin, itemName, t)
-					insertPriceDB(price.Price, itemId, t, db)
+					insertPriceDB(price.PriceMin, itemId, t, db)
 				}
 			}
 
@@ -234,6 +234,7 @@ func collectTraderData() error {
 }
 
 func calculateProfit(db *sql.DB) error {
+	profitibleItems = profitibleItems[:0]
 	timer := time.NewTicker(3*time.Second)
 	defer timer.Stop()
 
@@ -242,10 +243,36 @@ func calculateProfit(db *sql.DB) error {
 		return err
 	}
 
-	for key, value := range avgMap {
-		
-		
-	} 
+	for itemIndex := 0; itemIndex < len(item_cache.cachedItems); itemIndex++ {
+		var avgProfit int
+		var profitItem goodItem
+
+		value, exists := avgMap[item_cache.cachedItems[itemIndex].ID]
+		if !exists {
+			continue
+		}
+
+		for traderIndex := 0; traderIndex < len(item_cache.cachedItems[itemIndex].SellToTrader); traderIndex++ {
+			if item_cache.cachedItems[itemIndex].SellToTrader[traderIndex].Trader != "54cb57776803fa99248b456e" || 
+			item_cache.cachedItems[itemIndex].SellToTrader[traderIndex].PriceRub == 0 {
+				continue
+			}
+
+			avgProfit = item_cache.cachedItems[itemIndex].SellToTrader[traderIndex].PriceRub - value
+
+			if avgProfit < 1000 {
+				continue
+			}
+
+			profitItem.name = item_cache.cachedItems[itemIndex].Name
+			profitItem.profit = avgProfit
+			profitItem.sellPrice = item_cache.cachedItems[itemIndex].SellToTrader[traderIndex].PriceRub
+			profitItem.trader = "Therapist"
+			profitibleItems = append(profitibleItems, profitItem)
+		}
+		fmt.Printf("%+v\n", profitItem)
+		fmt.Println(len(profitibleItems))
+	}
 
 	<-timer.C
 	fmt.Println("Calculations completed!")

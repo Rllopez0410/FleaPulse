@@ -8,7 +8,7 @@ import (
 )
 
 func initDB() (*sql.DB, error) {
-	db, err := sql.Open("sqlite", "tarkov.db")
+	db, err := sql.Open("sqlite", "fleapulse.db")
 	if err != nil {
 		return nil, err
 	}

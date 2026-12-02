@@ -270,8 +270,6 @@ func calculateProfit(db *sql.DB) error {
 			profitItem.trader = "Therapist"
 			profitibleItems = append(profitibleItems, profitItem)
 		}
-		fmt.Printf("%+v\n", profitItem)
-		fmt.Println(len(profitibleItems))
 	}
 
 	<-timer.C

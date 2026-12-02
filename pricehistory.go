@@ -273,6 +273,5 @@ func calculateProfit(db *sql.DB) error {
 	}
 
 	<-timer.C
-	fmt.Println("Calculations completed!")
 	return nil
 }

@@ -146,6 +146,7 @@ func priceSnapShot(db *sql.DB) error {
 		fmt.Println(err)
 		return err
 	}
+	fmt.Println("Calculations completed!")
 
 	return nil
 }

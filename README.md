@@ -306,7 +306,7 @@ Starting with v1.1.0, FleaPulse uses SQLite to persist item information and hist
 The database is stored locally in:
 
 ```
-tarkov.db
+fleapulse.db
 ```
 
 SQLite is embedded directly into the application, eliminating the need for an external database server.

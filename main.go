@@ -122,21 +122,34 @@ func commandConfig(_db *sql.DB) error {
 }
 
 func priceSnapShot(db *sql.DB) error {
-	db, err := initDB()
-	if err != nil {
-		return err
-	}
-
 	if len(item_cache.cachedItems) == 0 {
-		collectItemData(db)
+		if err := collectItemData(db); err != nil {
+			fmt.Println(err)
+			return err
+		}
 	}
 
 	if len(trader_cache.cachedTraders) == 0 {
-		collectTraderData()
+		if err := collectTraderData(); err != nil {
+			fmt.Println(err)
+			return err
+		}
 	}
 
-	collectFleaPrices(db)
-	calculateProfit(db)
+	if err := collectFleaPrices(db); err != nil {
+		fmt.Println(err)
+		return err
+	}
+
+	if err := retentionPolicyDB(db); err != nil {
+		fmt.Println(err)
+		return err
+	}
+	
+	if err := calculateProfit(db); err != nil {
+		fmt.Println(err)
+		return err
+	}
 
 	return nil
 }

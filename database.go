@@ -123,3 +123,23 @@ func retrieveAvgDB(db *sql.DB) (map[string]int, error) {
 
 	return avgPriceMap, nil
 }
+
+func retentionPolicyDB(db *sql.DB) error {
+	query := `
+		DELETE FROM prices 
+		WHERE id IN (
+			SELECT 
+			id 
+			FROM (
+				SELECT *, ROW_NUMBER() OVER (PARTITION BY item_id ORDER BY time_placed DESC) AS row_id 
+				FROM prices) 
+			WHERE row_id > 10);
+	`
+
+	if _, err := db.Exec(query); err != nil {
+		fmt.Println(err)
+		return err
+	}
+
+	return nil
+}

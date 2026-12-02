@@ -15,3 +15,5 @@ var trader_cache traderCache
 var mode string = "pve"
 
 var rate time.Duration = 50
+
+// add a variable that filters profit amount and a function to configure it.

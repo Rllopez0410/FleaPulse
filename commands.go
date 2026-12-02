@@ -163,7 +163,7 @@ func welcomeMsg() {
 	<-timer.C	 
 	fmt.Println(`╚═╝     ╚══════╝╚══════╝╚═╝  ╚═╝╚═╝      ╚═════╝ ╚══════╝╚══════╝╚══════╝`)
 	
-	fmt.Println("Current version: \033[1mv1.0.0\033[0m\n")
+	fmt.Println("Current version: \033[1mv1.1.0\033[0m\n")
 	fmt.Println("\033[1mWelcome To FleaPulse\033[0m...\n")
 	fmt.Println("Type [ \033[1mman\033[0m ] to see a list of general commands.\n")
 }

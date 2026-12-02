@@ -17,10 +17,6 @@ import (
 )
 
 //add a filter command to filter out item types
-func testCommand(db *sql.DB) error {
-	retrieveAvgDB(db)
-	return nil
-}
 
 func commandMode(_db *sql.DB) error {
 	timer := time.NewTicker(50 * time.Millisecond)
@@ -316,8 +312,18 @@ func main() {
 		log.Fatal(err)
 	}
 
+	dbCount, err := countDB(db)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	if dbCount > 0 {
+		collectItemData(db)
+		calculateProfit(db)
+	}
+
 	fmt.Println("Database connection successful!")
-	/*create a function that will track if the 2hr timer fires to let to user they
+	/* possible future idea: create a function that will track if the 2hr timer fires to let to user they
 	make another request that will also prevent them from making unnecessary requests*/
 	welcomeMsg()
 	startRepl(db)

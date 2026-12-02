@@ -16,4 +16,6 @@ var mode string = "pve"
 
 var rate time.Duration = 50
 
+var profitMargin = 1000
+
 // add a variable that filters profit amount and a function to configure it.

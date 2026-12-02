@@ -143,3 +143,20 @@ func retentionPolicyDB(db *sql.DB) error {
 
 	return nil
 }
+
+func countDB(db *sql.DB) (int, error) {
+	query := `
+	SELECT
+		COUNT(*)
+	FROM
+		prices;
+	`
+	var count int
+
+	if err := db.QueryRow(query).Scan(&count); err != nil {
+		fmt.Println(err)
+		return count, err
+	}
+
+	return count, nil
+}

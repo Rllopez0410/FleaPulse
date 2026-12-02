@@ -260,7 +260,7 @@ func calculateProfit(db *sql.DB) error {
 
 			avgProfit = item_cache.cachedItems[itemIndex].SellToTrader[traderIndex].PriceRub - value
 
-			if avgProfit < 1000 {
+			if avgProfit < profitMargin {
 				continue
 			}
 

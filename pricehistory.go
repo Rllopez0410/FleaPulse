@@ -52,7 +52,7 @@ func addToMap() {
 }
 
 func collectItemData(db *sql.DB) error {
-	res, err := http.Get("https://json.tarkov.dev/" + mode + "/items")
+	res, err := http.Get("https://json.tarkov.dev/" + newConfig.mode + "/items")
 	if err != nil {
 		fmt.Printf("Oops, something went wrong...\n Error: %s\n", err)
 		return err
@@ -129,7 +129,7 @@ func progressBar(current, total int) {
 }
 
 func collectFleaPrices(db *sql.DB) error {
-	timer := time.NewTicker(rate * time.Millisecond)
+	timer := time.NewTicker(newConfig.rate * time.Millisecond)
 	defer timer.Stop()
 
 	var requestMade int
@@ -150,11 +150,11 @@ func collectFleaPrices(db *sql.DB) error {
 		if skipItem {
 			continue
 		} else {
-			res, err := http.Get("https://json.tarkov.dev/" + mode + "/prices/" + itemId)
+			res, err := http.Get("https://json.tarkov.dev/" + newConfig.mode + "/prices/" + itemId)
 			if err != nil {
 				time.Sleep(30 * time.Second)
 
-				res, err = http.Get("https://json.tarkov.dev/" + mode + "/prices/" + itemId)
+				res, err = http.Get("https://json.tarkov.dev/" + newConfig.mode + "/prices/" + itemId)
 				if err != nil {
 					return err
 				}
@@ -207,7 +207,7 @@ func collectFleaPrices(db *sql.DB) error {
 }
 
 func collectTraderData() error {
-	res, err := http.Get("https://json.tarkov.dev/" + mode + "/traders")
+	res, err := http.Get("https://json.tarkov.dev/" + newConfig.mode + "/traders")
 	if err != nil {
 		fmt.Printf("Oops, something went wrong...\n Error: %s\n", err)
 		return err
@@ -260,7 +260,7 @@ func calculateProfit(db *sql.DB) error {
 
 			avgProfit = item_cache.cachedItems[itemIndex].SellToTrader[traderIndex].PriceRub - value
 
-			if avgProfit < profitMargin {
+			if avgProfit < newConfig.profitMargin {
 				continue
 			}
 

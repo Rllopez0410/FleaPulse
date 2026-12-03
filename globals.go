@@ -12,10 +12,20 @@ var item_cache itemCache
 
 var trader_cache traderCache
 
-var mode string = "pve"
+type config struct {
+	mode string
+	rate time.Duration
+	price_history_limit int
+	profitMargin int
+	retainRate int
+}
 
-var rate time.Duration = 50
-
-var profitMargin = 1000
+var newConfig = config {
+	mode: "",
+	rate: 0,
+	price_history_limit: 0,
+	profitMargin: 0,
+	retainRate: 0,
+}
 
 // add a variable that filters profit amount and a function to configure it.

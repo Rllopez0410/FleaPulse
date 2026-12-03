@@ -23,7 +23,7 @@ func commandMode(_db *sql.DB) error {
 	defer timer.Stop()
 
 	for {
-		fmt.Printf("Current game mode: %s\n", mode)
+		fmt.Printf("Current game mode: %s\n", newConfig.mode)
 		<-timer.C
 		fmt.Printf("Would you like to change the mode: [y/n]")
 		scanner := bufio.NewScanner(os.Stdin)
@@ -43,6 +43,7 @@ func commandMode(_db *sql.DB) error {
 			} else {
 				<-timer.C
 				fmt.Printf("Mode switched to \033[1m%s\033[0m...\n", newMode)
+				newConfig.mode = newMode
 				return nil
 			}
 		case "n":
@@ -55,6 +56,25 @@ func commandMode(_db *sql.DB) error {
 	}
 }
 
+func commandRetain(db *sql.DB) error {
+	scanner := bufio.NewScanner(os.Stdin)
+	scanner.Scan()
+	numToRetain := scanner.Text()
+	scanner.Err()
+
+	input, err := strconv.Atoi(numToRetain)
+	if err != nil {
+		fmt.Println(err)
+	}
+
+	if err := updateConfigDB("retain_rate", input, db); err != nil {
+		fmt.Println(err)
+		return err
+	}
+
+	return nil
+}
+
 func cleanInput(text string) []string {
 	wordArr := strings.Fields(strings.ToLower(text))
 	return wordArr
@@ -65,7 +85,7 @@ func commandRate(_db *sql.DB) error {
 	defer timer.Stop()
 
 	for {
-		fmt.Printf("Current rate: %dms\n", rate)
+		fmt.Printf("Current rate: %dms\n", newConfig.rate)
 		<-timer.C
 		fmt.Printf("Would like to change the rate: [y/n]")
 		scanner := bufio.NewScanner(os.Stdin)
@@ -83,9 +103,11 @@ func commandRate(_db *sql.DB) error {
 			input, err := strconv.Atoi(newRate)
 			if err != nil {
 				fmt.Println("Invalid input. Please try again...")
+				return err
 			}
 
-			rate = time.Duration(input)
+			newConfig.rate = time.Duration(input)
+			<-timer.C
 
 			fmt.Printf("Request Rate is now \033[1m%v\033[0m\n", newRate)
 			return nil
@@ -111,8 +133,11 @@ func commandMan(_db *sql.DB) error {
 
 func commandConfig(_db *sql.DB) error {
 	fmt.Println("Configurations:")
-	fmt.Printf("	Mode: %s\n", mode)
-	fmt.Printf("	Rate: %v\n", rate)
+	fmt.Printf("	Mode: %s\n", newConfig.mode)
+	fmt.Printf("	Rate: %v\n", newConfig.rate)
+	fmt.Printf("	Price history limit: %v\n", newConfig.price_history_limit)
+	fmt.Printf("	Profit margin: %v\n", newConfig.profitMargin)
+	fmt.Printf("	Price history retention: %d\n", newConfig.retainRate)
 
 	return nil
 }
@@ -137,7 +162,7 @@ func priceSnapShot(db *sql.DB) error {
 		return err
 	}
 
-	if err := retentionPolicyDB(db); err != nil {
+	if err := retentionPolicyDB(newConfig.price_history_limit, db); err != nil {
 		fmt.Println(err)
 		return err
 	}
@@ -184,7 +209,7 @@ func commandFlea(_db *sql.DB) error {
 	id := scanner.Text()
 	scanner.Err()
 
-	res, err := http.Get("https://json.tarkov.dev/" + mode + "/prices/" + id)
+	res, err := http.Get("https://json.tarkov.dev/" + newConfig.mode + "/prices/" + id)
 	if err != nil {
 		fmt.Printf("Oops, something went wrong...\nError: %s\n", err)
 		return err
@@ -219,7 +244,7 @@ func commandFlea(_db *sql.DB) error {
 func commandItems(_db *sql.DB) error {
 	timer := time.NewTicker(2 * time.Millisecond)
 	defer timer.Stop()
-	res, err := http.Get("https://json.tarkov.dev/" + mode + "/items")
+	res, err := http.Get("https://json.tarkov.dev/" + newConfig.mode + "/items")
 	if err != nil {
 		fmt.Printf("Oops, something went wrong...\n Error: %s\n", err)
 		return err
@@ -310,6 +335,25 @@ func main() {
 	}
 
 	if err := createTablePrices(db); err != nil {
+		log.Fatal(err)
+	}
+
+	if err := createTableConfig(db); err != nil {
+		log.Fatal()
+	}
+
+	configCount, err := countConfigDB(db)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	if configCount == 0 {
+		if err := insertConfigDB(db); err != nil {
+			log.Fatal(err)
+		}
+	}
+
+	if err := populateConfigDB(db); err != nil {
 		log.Fatal(err)
 	}
 

@@ -39,6 +39,12 @@ var commandRegistry = map[string]cliCommand {
 		callback: 		commandRate,
 	},
 
+	"retain": {
+		name:			"retain",
+		description: 	"Change the price history retention rate...",
+		callback: 		commandRate,
+	},
+
 	"items": {
 		name: 			"items",
 		description:	"Searching for items...",

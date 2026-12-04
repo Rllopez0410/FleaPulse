@@ -35,12 +35,12 @@ func commandMan(_db *sql.DB) error {
 
 func commandConfig(_db *sql.DB) error {
 	fmt.Println("Configurations:")
-	fmt.Printf("	[1]	Mode: %s\n", newConfig.mode)
-	fmt.Printf("	[2]	Rate: %v\n", newConfig.rate)
-	fmt.Printf("	[3]	Price history limit: %v\n", newConfig.price_history_limit)
-	fmt.Printf("	[4]	Profit margin: %v\n", newConfig.profitMargin)
-	fmt.Printf("	[5]	Price history retention: %d\n", newConfig.retainRate)
-	fmt.Printf("	[0] Exit\n")
+	fmt.Printf("	[1]<->Mode: %s\n", newConfig.mode)
+	fmt.Printf("	[2]<->Rate: %v\n", newConfig.rate)
+	fmt.Printf("	[3]<->Price history limit: %v\n", newConfig.price_history_limit)
+	fmt.Printf("	[4]<->Profit margin: %v\n", newConfig.profitMargin)
+	fmt.Printf("	[5]<->Price history retention: %d\n", newConfig.retainRate)
+	fmt.Printf("	[0]<->Exit\n")
 
 	scanner := bufio.NewScanner(os.Stdin)
 	for {

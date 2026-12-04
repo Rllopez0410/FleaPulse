@@ -14,7 +14,6 @@ type cliCommand struct {
 
 var commandRegistry = map[string]cliCommand {
 	//create a command that will change the sample count for min prices
-	
 	"kill": {
 		name:        	"kill",
 		description: 	"Exit the scanner.",
@@ -25,24 +24,6 @@ var commandRegistry = map[string]cliCommand {
 		name:			"config",
 		description: 	"Current configurable settings.",
 		callback: 		commandConfig,
-	},
-
-	"mode": {
-		name: 			"mode",
-		description:	"Checking mode...",
-		callback: 		commandMode,
-	},
-
-	"rate": {
-		name:			"rate",
-		description: 	"Changing Get request rate...",
-		callback: 		commandRate,
-	},
-
-	"retain": {
-		name:			"retain",
-		description: 	"Change the price history retention rate...",
-		callback: 		commandRate,
 	},
 
 	"items": {

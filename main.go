@@ -18,107 +18,9 @@ import (
 
 //add a filter command to filter out item types
 
-func commandMode(_db *sql.DB) error {
-	timer := time.NewTicker(50 * time.Millisecond)
-	defer timer.Stop()
-
-	for {
-		fmt.Printf("Current game mode: %s\n", newConfig.mode)
-		<-timer.C
-		fmt.Printf("Would you like to change the mode: [y/n]")
-		scanner := bufio.NewScanner(os.Stdin)
-		scanner.Scan()
-		choice := scanner.Text()
-		scanner.Err()
-
-		switch choice {
-		case "y":
-			<-timer.C
-			fmt.Print("Choose mode [pve/regular/pvp-season]: ")
-			scanner.Scan()
-			newMode := scanner.Text()
-
-			if newMode != "pve" && newMode != "regular" && newMode != "pvp-season" {
-				fmt.Printf("Invalid mode... Please try again.\n")
-			} else {
-				<-timer.C
-				fmt.Printf("Mode switched to \033[1m%s\033[0m...\n", newMode)
-				newConfig.mode = newMode
-				return nil
-			}
-		case "n":
-			<-timer.C
-			fmt.Printf("Mode unchanged...\n")
-			return nil
-		default:
-			fmt.Printf("Invalid choice... Please try again.\n")
-		}
-	}
-}
-
-func commandRetain(db *sql.DB) error {
-	scanner := bufio.NewScanner(os.Stdin)
-	scanner.Scan()
-	numToRetain := scanner.Text()
-	scanner.Err()
-
-	input, err := strconv.Atoi(numToRetain)
-	if err != nil {
-		fmt.Println(err)
-	}
-
-	if err := updateConfigDB("retain_rate", input, db); err != nil {
-		fmt.Println(err)
-		return err
-	}
-
-	return nil
-}
-
 func cleanInput(text string) []string {
 	wordArr := strings.Fields(strings.ToLower(text))
 	return wordArr
-}
-
-func commandRate(_db *sql.DB) error {
-	timer := time.NewTicker(200 * time.Millisecond)
-	defer timer.Stop()
-
-	for {
-		fmt.Printf("Current rate: %dms\n", newConfig.rate)
-		<-timer.C
-		fmt.Printf("Would like to change the rate: [y/n]")
-		scanner := bufio.NewScanner(os.Stdin)
-		scanner.Scan()
-		choice := scanner.Text()
-		scanner.Err()
-
-		switch choice {
-		case "y":
-			<-timer.C
-			fmt.Print("Choose a rate in milliseconds: ")
-			scanner.Scan()
-			newRate := scanner.Text()
-
-			input, err := strconv.Atoi(newRate)
-			if err != nil {
-				fmt.Println("Invalid input. Please try again...")
-				return err
-			}
-
-			newConfig.rate = time.Duration(input)
-			<-timer.C
-
-			fmt.Printf("Request Rate is now \033[1m%v\033[0m\n", newRate)
-			return nil
-		case "n":
-			<-timer.C
-			fmt.Printf("Rate unchanged...\n")
-			return nil
-		default:
-			fmt.Printf("Invalid choice... Please try again.\n")
-		}
-	}
 }
 
 func commandKill(_db *sql.DB) error {
@@ -133,14 +35,92 @@ func commandMan(_db *sql.DB) error {
 
 func commandConfig(_db *sql.DB) error {
 	fmt.Println("Configurations:")
-	fmt.Printf("	Mode: %s\n", newConfig.mode)
-	fmt.Printf("	Rate: %v\n", newConfig.rate)
-	fmt.Printf("	Price history limit: %v\n", newConfig.price_history_limit)
-	fmt.Printf("	Profit margin: %v\n", newConfig.profitMargin)
-	fmt.Printf("	Price history retention: %d\n", newConfig.retainRate)
+	fmt.Printf("	[1]	Mode: %s\n", newConfig.mode)
+	fmt.Printf("	[2]	Rate: %v\n", newConfig.rate)
+	fmt.Printf("	[3]	Price history limit: %v\n", newConfig.price_history_limit)
+	fmt.Printf("	[4]	Profit margin: %v\n", newConfig.profitMargin)
+	fmt.Printf("	[5]	Price history retention: %d\n", newConfig.retainRate)
+	fmt.Printf("	[0] Exit\n")
 
-	return nil
+	scanner := bufio.NewScanner(os.Stdin)
+	for {
+		fmt.Printf("Select a configuration to change: ")
+		scanner.Scan()
+		choice, err := strconv.Atoi(scanner.Text())
+		scanner.Err()
+		if err != nil {
+			fmt.Println("Invalid input. Please try again...")
+			return err
+		}
+
+		switch choice {
+		case 1:
+			fmt.Printf("Choose mode [pve/regular/pvp-season]: ")
+			scanner.Scan()
+			newMode := scanner.Text()
+			if newMode != "pve" && newMode != "regular" && newMode != "pvp-season" {
+				fmt.Printf("Invalid mode... Please try again.\n")
+				continue
+			}
+			newConfig.mode = newMode
+			updateConfigDB("mode", newConfig.mode, _db)
+			fmt.Printf("Mode updated successfully to %s\n", newConfig.mode)
+		case 2:
+			fmt.Printf("Choose a rate in milliseconds: ")
+			scanner.Scan()
+			newRate := scanner.Text()
+			input, err := strconv.Atoi(newRate)
+			if err != nil {
+				fmt.Printf("Invalid rate... Please try again.\n")
+				continue
+			}
+			newConfig.rate = time.Duration(input)
+			updateConfigDB("rate", newConfig.rate, _db)
+			fmt.Printf("Rate updated successfully to %v\n", newConfig.rate)
+		case 3:
+			fmt.Printf("Choose a price history limit: ")
+			scanner.Scan()
+			newLimit := scanner.Text()
+			input, err := strconv.Atoi(newLimit)
+			if err != nil {
+				fmt.Printf("Invalid price history limit... Please try again.\n")
+				continue
+			}
+			newConfig.price_history_limit = input
+			updateConfigDB("price_history_limit", newConfig.price_history_limit, _db)
+			fmt.Printf("Price history limit updated successfully to %d\n", newConfig.price_history_limit)
+		case 4:
+			fmt.Printf("Choose a profit margin: ")
+			scanner.Scan()
+			newMargin := scanner.Text()
+			input, err := strconv.Atoi(newMargin)
+			if err != nil {
+				fmt.Printf("Invalid profit margin... Please try again.\n")
+				continue
+			}
+			newConfig.profitMargin = input
+			updateConfigDB("profitMargin", newConfig.profitMargin, _db)
+			fmt.Printf("Profit margin updated successfully to %d\n", newConfig.profitMargin)
+		case 5:
+			fmt.Printf("Choose a price history retention: ")
+			scanner.Scan()
+			newRetain := scanner.Text()
+			input, err := strconv.Atoi(newRetain)
+			if err != nil {
+				fmt.Printf("Invalid price history retention... Please try again.\n")
+				continue
+			}
+			newConfig.retainRate = input
+			updateConfigDB("retainRate", newConfig.retainRate, _db)
+			fmt.Printf("Price history retention updated successfully to %d\n", newConfig.retainRate)
+		case 0:
+			return nil
+		default:
+			fmt.Printf("Invalid choice... Please try again.\n")
+		}
+	}
 }
+
 
 func priceSnapShot(db *sql.DB) error {
 	if len(item_cache.cachedItems) == 0 {
